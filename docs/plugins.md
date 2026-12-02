@@ -74,6 +74,26 @@ including its bundled `artifact.path` form. It is not a general compatibility
 layer for in-process handler exports or WASM. Herdr's operational verbs still
 require its own external tools/services; help succeeding does not prove all verbs.
 
+### Bun port: handler plugins
+
+The Bun port alone also runs plugins whose entry exports a handler
+(`export default function`, `export default name`, `export default factory()`,
+`export function handler`, `export const handler`), the shape maw-js plugins use.
+It does not require the three declarations above; Go, Rust and Zig refuse these
+plugins with **126**. The shape is read from the entry's text, never by
+importing it. The host starts `plugin-host` under the external Bun, which
+imports the entry and calls the handler with `source: "cli"`, `args`,
+`matchedName` and a `writer` that prints to stdout. A result with `ok: false`
+exits with its `exitCode`, else **1**; any other result exits **0**.
+
+For these plugins the host answers `-h`, `--help` and `-help`, anywhere in the
+arguments, from `plugin.json` (name, version, description, `cli.help`, aliases,
+flags) and runs no plugin code (#64). maw-js did the same, and plugins written
+for it treat `--help` as an ordinary argument: handed through, `stop --help`
+stops every session. `help <plugin>` therefore prints that manifest help too.
+Hooks, API routes, peer invocation, `cli.flags` validation and WASM are not
+provided. Standalone scripts are unaffected and still receive `--help`.
+
 ## PATH command discovery and trust
 
 - Names match `[a-z][a-z0-9-]*`. Matching is exact and case-sensitive.

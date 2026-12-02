@@ -243,6 +243,62 @@ else
     printf 'smoke: default not implemented by this port, skipped\n'
 fi
 
+# Handler plugins (#64): only the Bun port runs a plugin that exports a handler,
+# and it needs a real Bun to do it, so this runs for the source-run js port only.
+# The host must answer --help itself: these plugins were written for maw-js,
+# which never passed --help through, and several act on it as an argument.
+if [ -n "$entry" ]; then
+    sdk="$tmp/home/.maw/plugins/sdkp"
+    mkdir -p "$sdk" "$tmp/home/.maw/plugins/sdkf" "$tmp/realbun"
+    ln -s "$maw" "$tmp/realbun/bun"
+    MAW_SDK_MARKER="$tmp/sdk-marker"
+    export MAW_SDK_MARKER
+    : > "$MAW_SDK_MARKER"
+    cat > "$sdk/plugin.json" <<'SDKJSON'
+{"name":"sdkp","version":"1.2.3","description":"handler fixture","entry":"index.ts","cli":{"command":"sdkp","aliases":["sp"],"help":"maw sdkp <one|bare|fail>","flags":{"--loud":"say more"}}}
+SDKJSON
+    cat > "$sdk/index.ts" <<'SDKTS'
+import { appendFileSync } from "node:fs";
+export default async function handler(ctx: { args: string[]; writer: (...parts: unknown[]) => void }) {
+  appendFileSync(process.env.MAW_SDK_MARKER!, "ran\n");
+  ctx.writer(`args=${ctx.args.join(",")}`);
+  if (ctx.args[0] === "bare") return { note: "no ok key" };
+  if (ctx.args[0] === "fail") return { ok: false, error: "boom", exitCode: 3 };
+  return { ok: true, output: "done" };
+}
+SDKTS
+    cat > "$tmp/home/.maw/plugins/sdkf/plugin.json" <<'SDKFJSON'
+{"name":"sdkf","version":"1.0.0","entry":"index.ts","cli":{"command":"sdkf"}}
+SDKFJSON
+    cat > "$tmp/home/.maw/plugins/sdkf/index.ts" <<'SDKFTS'
+function make() {
+  return async (ctx: { writer: (...parts: unknown[]) => void }) => { ctx.writer("factory ran"); };
+}
+export default make();
+SDKFTS
+    run_sdk() {
+        HOME="$tmp/home" MAW_HOME="$tmp/home/.maw" MAW_PLUGINS_DIR="$tmp/home/.maw/plugins" PATH="$tmp/realbun" "$maw" "$entry" "$@"
+    }
+    [ "$(run_sdk sdkp one two)" = "$(printf 'args=one,two\ndone')" ] || fail 'handler plugin must receive its arguments and print its output'
+    [ "$(wc -l < "$MAW_SDK_MARKER")" -eq 1 ] || fail 'handler plugin must run once'
+    for form in 'sdkp --help' 'sdkp -h' 'sdkp one --help' 'sp --help' 'help sdkp'; do
+        run_sdk $form > "$tmp/sdk-help" || fail "handler plugin help exit: $form"
+        grep -q '^sdkp v1.2.3$' "$tmp/sdk-help" || fail "handler plugin help must name the plugin: $form"
+        grep -q 'usage: maw sdkp <one|bare|fail>' "$tmp/sdk-help" || fail "handler plugin help must show cli.help: $form"
+        grep -q -- '--loud' "$tmp/sdk-help" || fail "handler plugin help must list flags: $form"
+    done
+    [ "$(wc -l < "$MAW_SDK_MARKER")" -eq 1 ] || fail 'help must not run the handler'
+    run_sdk sdkp bare >/dev/null || fail 'a result without ok must exit 0'
+    status=0; run_sdk sdkp fail >/dev/null 2> "$tmp/sdk-err" || status=$?
+    [ "$status" -eq 3 ] || fail "an explicit failure must keep its exit code: $status"
+    grep -q '^boom$' "$tmp/sdk-err" || fail 'an explicit failure must print its error'
+    [ "$(run_sdk sdkf)" = 'factory ran' ] || fail 'export default factory() must run as a handler plugin'
+    rm -rf "$sdk" "$tmp/home/.maw/plugins/sdkf"
+    printf 'smoke: handler plugins: arguments, host-answered help, missing ok, failure exit, factory export OK\n'
+else
+    printf 'smoke: handler plugins run on the Bun port only, skipped\n'
+fi
+
 if [ -n "$entry" ]; then
     python3 utils/scripts/plugin-smoke.py -- "$maw" "$entry"
     python3 utils/scripts/dispatch-smoke.py -- "$maw" "$entry"
