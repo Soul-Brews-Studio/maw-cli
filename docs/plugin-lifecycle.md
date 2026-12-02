@@ -86,8 +86,11 @@ do not become native packages merely by extracting them.
   These normalize to --ref; duplicate or empty selectors fail. Existing local
   directories with literal @/# names take precedence over selector parsing.
   Quote # arguments for shell safety. Other ports retain existing --ref syntax.
-  This basic installer targets public HTTPS/local repositories; ambient Git
-  configuration and interactive credential prompts are disabled.
+  Ambient Git configuration and interactive credential prompts are disabled.
+  The Bun port makes one exception so a private HTTPS repository can be cloned:
+  it reads the `credential.*.helper` entries from your Git configuration and
+  passes only those to the clone (no aliases, hooks, URL rewrites or filters).
+  Go, Rust and Zig install public HTTPS and local repositories only.
   Install into the existing configured plugin root. Never overwrite an existing
   destination. Clone into a temporary sibling, validate, then rename into place.
 - Keep the Git checkout and all source files. No hooks, build scripts, plugin
