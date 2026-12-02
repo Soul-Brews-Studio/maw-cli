@@ -7,7 +7,35 @@
 // stray "loaded config: ..." line and nothing else.
 //
 // argv: <entry> [args...]
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
 const [entry, ...args] = Bun.argv.slice(2);
+const matchedName = process.env.MAW_MATCHED_NAME || undefined;
+
+// maw-js answered -h/--help for every handler plugin from its manifest and
+// never called the handler (registry-invoke.ts, #388.1: anywhere in the
+// arguments). These plugins rely on that: handed `--help`, `stop` stops every
+// session and `broadcast` broadcasts. So the host answers here, before the
+// entry is imported, and no plugin code runs (#64).
+if (args.some(arg => arg === "-h" || arg === "--help" || arg === "-help")) {
+  let manifest: Record<string, any> = {};
+  const dir = process.env.MAW_PLUGIN_DIR || dirname(entry);
+  try { manifest = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8")); } catch { /* answer from the command name alone */ }
+  const cli = manifest.cli && typeof manifest.cli === "object" ? manifest.cli : {};
+  const command = typeof cli.command === "string" && cli.command ? cli.command : manifest.name || matchedName || "<plugin>";
+  const lines = [`${manifest.name || command}${manifest.version ? ` v${manifest.version}` : ""}`];
+  if (typeof manifest.description === "string" && manifest.description) lines.push(`  ${manifest.description}`);
+  lines.push("", `  usage: ${typeof cli.help === "string" && cli.help ? cli.help : `maw ${command}`}`);
+  if (Array.isArray(cli.aliases) && cli.aliases.length) lines.push(`  aliases: ${cli.aliases.join(", ")}`);
+  if (cli.flags && typeof cli.flags === "object") {
+    lines.push("  flags:");
+    for (const [flag, text] of Object.entries(cli.flags)) lines.push(`    ${flag.padEnd(20)} ${text}`);
+  }
+  lines.push("", `  dir: ${dir}`);
+  process.stdout.write(`${lines.join("\n")}\n`);
+  process.exit(0);
+}
 
 const module = await import(entry);
 const handler = typeof module.default === "function"
@@ -30,13 +58,16 @@ if (!handler) {
 const result = await handler({
   source: "cli",
   args,
-  matchedName: process.env.MAW_MATCHED_NAME || undefined,
+  matchedName,
   writer: (...parts: unknown[]) => {
     process.stdout.write(`${parts.map(part => typeof part === "string" ? part : Bun.inspect(part)).join(" ")}\n`);
   },
 });
 
-if (result && typeof result === "object") {
+// Only a result that carries `ok` is a verdict. maw-js counted anything else,
+// including a bare object, as success; exiting 1 for it failed plugins that
+// had already done their work.
+if (result && typeof result === "object" && "ok" in result) {
   if (result.output) process.stdout.write(result.output.endsWith("\n") ? result.output : `${result.output}\n`);
   if (result.error) console.error(result.error);
   process.exit(result.ok ? 0 : (result.exitCode ?? 1));
