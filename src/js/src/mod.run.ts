@@ -39,7 +39,7 @@ export async function run(args: string[]): Promise<number> {
     run: defaultCommand,
   });
   registry.set("backend", {
-    name: "backend", summary: "List, order and check backend plugins",
+    name: "backend", summary: "List, turn on and check backend plugins",
     usage: backendUsage,
     run: backendCommand,
   });

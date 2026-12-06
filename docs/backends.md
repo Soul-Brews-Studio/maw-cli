@@ -18,6 +18,18 @@ A plugin registers by declaring the contract verbs it can do in `plugin.json`:
 ```
 
 Installing the plugin is the registration. The host reads this field and runs no plugin code to do so.
+
+Registering routes nothing. A backend takes verbs only after it is turned on for this machine:
+
+```
+maw backend order herdr tmux     # these two are in use, asked in this order
+maw backend order --clear        # none in use
+```
+
+Until then `maw peek`, `maw ls` and the rest go where they went before (a plugin alias, the default plugin),
+and the backend answers only by its own name (`maw herdr peek ...`). This is deliberate: on a machine where
+another plugin already answers `maw ls` or `maw kill`, installing or updating a plugin must not change what
+those verbs do.
 The backend's name is the plugin's command. Verb names that are not lower-case words are ignored;
 a plugin with no valid verb is not a backend. A disabled plugin is not a backend.
 
@@ -47,7 +59,7 @@ through (one backend, or `maw <backend> <verb>`) runs without it.
 Order of dispatch: built-in, `maw-<verb>` on PATH, a plugin whose command is the verb, **backend verb**,
 plugin alias, default plugin.
 
-For a verb that at least one installed backend declares:
+For a verb that at least one backend **in use** declares ("several" below means several in use):
 
 | Case | Result |
 |---|---|
@@ -65,25 +77,28 @@ Every refusal lists the direct commands, ready to paste.
 
 `maw <backend> <verb> ...` always goes straight to that backend.
 
-A verb no backend declares is not a backend verb: dispatch continues to aliases and the default plugin as before.
-With no backend installed nothing changes.
+A verb no backend in use declares is not a backend verb: dispatch continues to aliases and the default plugin as
+before. With no backend in use nothing changes.
 
 A probe has stdin closed, a 1 MiB output limit and a 10 s limit (`MAW_BACKEND_TIMEOUT_MS`, 100 to 120000; a value
 outside that range means 10 s). The limit also holds when a process the backend started keeps its output open.
 The backend's stderr is not shown during a probe; the host prints only the reason (`exit 3`, `answer is not JSON`).
 Run the backend's own `resolve` to see its message.
 
-## Order
+## Listing and order
 
-Backends are asked in the order of `backends` in `maw.config.json` (a list of plugin commands), then the rest in
-inventory order.
+`backends` in `maw.config.json` is the list of backends in use (plugin commands), in the order they are asked.
+`maw backend order` writes it. A name in the list that is not installed, or is disabled, is skipped.
 
 ```
-maw backend                      # the backends, in order, with their verbs
-maw backend --json
-maw backend order herdr tmux     # write the order
+maw backend                      # in use first (with their place), then the registered ones marked off
+maw backend --json               # each row has "used": true|false
+maw backend order herdr tmux
 maw backend order --clear
 ```
+
+Turning backends on changes what these verbs do on that machine. Before: whatever alias or default answered.
+After: the backends. Tools that read `maw ls --json` get the merged contract list instead of the old shape.
 
 ## Checking a backend
 
@@ -91,7 +106,7 @@ maw backend order --clear
 maw backend check <name>
 ```
 
-Read-only. It checks that the plugin declares `ls` and `resolve` and nothing outside the contract, then runs
+Read-only, and works on any registered backend, in use or not. It checks that the plugin declares `ls` and `resolve` and nothing outside the contract, then runs
 `resolve <a target that does not exist> --json` and `ls --json` and checks the shape of the answers.
 It does not run `hey`, `peek`, `wake`, `kill` or `attach`. Exit 0 when every check passes, 1 otherwise.
 

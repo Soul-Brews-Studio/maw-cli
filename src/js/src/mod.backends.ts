@@ -4,16 +4,18 @@ import { scanInstalledPlugins } from "./mod.scanInstalledPlugins";
 import { backendOrder } from "./mod.backendOrder";
 import type { InstalledPlugin } from "./types";
 
-// Every installed plugin and, of those, the enabled ones that registered as a
-// backend (plugin.json backend.verbs), in the order they are asked: the
-// configured `backends` first, then the rest in inventory order. An unreadable
-// config means no configured order, never a failed dispatch.
-export function backends(): { plugins: InstalledPlugin[]; backends: InstalledPlugin[] } {
+// Every installed plugin; of those, the enabled ones that registered as a
+// backend (plugin.json backend.verbs); and of those, the ones in use: listed in
+// `backends` in maw.config.json, in that order. Registering alone routes
+// nothing: a machine keeps answering `maw peek` the way it did until someone
+// turns a backend on (maw backend order ...). An unreadable config means none
+// in use, never a failed dispatch.
+export function backends(): { plugins: InstalledPlugin[]; registered: InstalledPlugin[]; backends: InstalledPlugin[] } {
   const paths = inventoryPaths();
   const plugins = scanInstalledPlugins(paths.plugins, disabledPlugins(paths.config));
   let order: string[] = [];
-  try { order = backendOrder(paths.config); } catch { /* no order */ }
-  const rank = (plugin: InstalledPlugin) => { const at = order.indexOf(plugin.command); return at < 0 ? order.length : at; };
+  try { order = backendOrder(paths.config); } catch { /* none in use */ }
   const registered = plugins.filter(plugin => plugin.cli && plugin.enabled && /^[a-z][a-z0-9-]*$/.test(plugin.command) && plugin.backendVerbs.length > 0);
-  return { plugins, backends: registered.map((plugin, index) => ({ plugin, index })).sort((a, b) => rank(a.plugin) - rank(b.plugin) || a.index - b.index).map(entry => entry.plugin) };
+  const used = order.map(name => registered.find(plugin => plugin.command === name)).filter((plugin): plugin is InstalledPlugin => !!plugin);
+  return { plugins, registered, backends: used };
 }
