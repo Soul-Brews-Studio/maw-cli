@@ -9,8 +9,10 @@ const TARGETED = ["hey", "peek", "kill", "attach"];
 // Read-only verbs that every backend declaring them answers in turn.
 const EVERY = ["ls", "resolve"];
 
+// The contract shape of one row: an object with a non-empty string id and a string name.
 const rows = (value: unknown): Record<string, unknown>[] | undefined =>
-  Array.isArray(value) && value.every(row => row && typeof row === "object" && !Array.isArray(row)) ? value : undefined;
+  Array.isArray(value) && value.every(row => row && typeof row === "object" && !Array.isArray(row)
+    && typeof row.id === "string" && row.id !== "" && typeof row.name === "string") ? value : undefined;
 const matchesOf = (value: unknown) => rows(value && typeof value === "object" ? (value as Record<string, unknown>).matches : undefined);
 
 // A verb that installed backends declared (#68). Undefined means this is not a

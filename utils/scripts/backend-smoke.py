@@ -29,6 +29,7 @@ if (verb === "resolve" && rest.includes("--json")) {
   if (mode === "garbage") { console.log("not json"); process.exit(0); }
   if (mode === "shape") { console.log(JSON.stringify({ found: true })); process.exit(0); }
   if (mode === "hang") await new Promise(() => setInterval(() => {}, 1000));
+  if (mode === "noid") { console.log(JSON.stringify({ matches: has.filter(t => t === rest[0]).map(t => ({ name: t })) })); process.exit(0); }
   if (mode === "nulls") { console.log(JSON.stringify({ matches: [null] })); process.exit(0); }
   if (mode === "big") { console.log(JSON.stringify({ matches: [], pad: "x".repeat(1100000) })); process.exit(0); }
   // A descendant that outlives the backend and keeps its stdout open.
@@ -186,6 +187,12 @@ with tempfile.TemporaryDirectory(prefix="maw-backend-") as temporary:
     check(contract() == [""], "a backend run by name is not in contract mode")
     merged = json.loads(run("resolve", "both", "--json", **has)[0])
     check(merged == dict(matches=[dict(id="alpha:both", name="both", backend="alpha"), dict(id="beta:both", name="both", backend="beta")]), "resolve --json is one answer")
+    out, err = run("ls", "--json", code=1, MAW_FAKE_MODE_BETA="badls", **has)
+    check(out == "" and "backend beta did not answer ls --json (not the contract shape)" in err, "ls --json refuses a row without an id")
+    out, err = run("resolve", "two", "--json", code=1, MAW_FAKE_MODE_BETA="noid", **has)
+    check(out == "" and "backend beta did not answer resolve --json" in err, "resolve --json refuses a match without an id")
+    _, err = run("hey", "two", "x", code=1, MAW_FAKE_MODE_BETA="noid", **has)
+    check("beta: answer has no matches list" in err, "a probe answer whose match has no id stops a send")
     out, err = run("ls", "--json", code=1, MAW_FAKE_MODE_BETA="badjson", **has)
     check(out == "" and "backend beta did not answer ls --json" in err, "ls --json prints nothing when one backend answers wrongly")
     run("ls", code=5, MAW_FAKE_MODE_ALPHA="exit5", **has)

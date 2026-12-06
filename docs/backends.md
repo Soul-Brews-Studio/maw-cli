@@ -68,9 +68,9 @@ For a verb that at least one backend **in use** declares ("several" below means 
 | ... and the first argument is missing or starts with `-` | nothing runs, not even a probe; exit 2. The host cannot know which later word is the target, because a flag may take a value |
 | ... and more than one backend has the target | nothing runs; exit 2 |
 | ... and no backend has the target | nothing runs; exit 1 |
-| ... and a backend could not answer `resolve` (does not declare it, non-zero exit, not JSON, no `matches` list of objects, too large, no answer in time) | nothing runs; exit 1 |
+| ... and a backend could not answer `resolve` (does not declare it, non-zero exit, not JSON, no `matches` list of objects each with a string `id` and `name`, too large, no answer in time) | nothing runs; exit 1 |
 | several, and the verb is `ls` or `resolve` | every one runs in order, each under a `== name ==` line; the exit code is the first non-zero one |
-| ... with `--json` | the answers are merged into one (`ls`: one list; `resolve`: one `{"matches": [...]}`), each row gaining `"backend": "<name>"`. If one backend does not answer in the contract shape, nothing is printed; exit 1 |
+| ... with `--json` | every row must have a non-empty string `id` and a string `name`. The answers are merged into one (`ls`: one list; `resolve`: one `{"matches": [...]}`), each row gaining `"backend": "<name>"`. If one backend does not answer in the contract shape, nothing is printed; exit 1 |
 | several, any other verb (`wake`) | the first backend in order runs; nothing is asked |
 
 Every refusal lists the direct commands, ready to paste.
