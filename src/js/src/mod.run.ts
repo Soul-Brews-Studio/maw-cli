@@ -10,6 +10,8 @@ import { pluginLifecycle } from "./mod.pluginLifecycle";
 import { marketplace } from "./mod.marketplace";
 import { locate } from "./mod.locate";
 import { defaultCommand } from "./mod.defaultCommand";
+import { backendCommand, backendUsage } from "./mod.backendCommand";
+import { routeBackend } from "./mod.routeBackend";
 import { update, updateDetails, updateSummary, updateUsage } from "./mod.update";
 import { readDefaultPlugin } from "./mod.defaultPlugin";
 import { inventoryPaths } from "./mod.inventoryPaths";
@@ -36,6 +38,11 @@ export async function run(args: string[]): Promise<number> {
     usage: "maw default [set <plugin>|unset]",
     run: defaultCommand,
   });
+  registry.set("backend", {
+    name: "backend", summary: "List, order and check backend plugins",
+    usage: backendUsage,
+    run: backendCommand,
+  });
   registry.set("locate", {
     name: "locate", summary: "Resolve a registered oracle to its local checkout",
     usage: "maw locate <oracle> [--path | --json] [--no-remote]",
@@ -55,6 +62,8 @@ export async function run(args: string[]): Promise<number> {
   if (name === "-v" || name === "--version") name = "version";
   const command = registry.get(name);
   if (!command) {
+    const backend = await routeBackend(name, args.slice(1));
+    if (backend !== undefined) return backend;
     const installed = await executeInstalled(name, args.slice(1));
     if (installed !== undefined) return installed;
     const fallback = defaultPluginFor(name);

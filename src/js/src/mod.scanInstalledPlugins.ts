@@ -43,7 +43,9 @@ export function scanInstalledPlugins(root: string, disabled: Set<string>): Insta
       let missing = cli && !path;
       if (path) { try { missing = !statSync(resolve(dir, path)).isFile(); } catch { missing = true; } }
       const cliConfig = m.cli && typeof m.cli === "object" && !Array.isArray(m.cli) ? m.cli as Record<string, unknown> : null;
+      const backend = m.backend && typeof m.backend === "object" && !Array.isArray(m.backend) ? m.backend as Record<string, unknown> : null;
       found.set(m.name, {
+        backendVerbs: Array.isArray(backend?.verbs) ? [...new Set(backend.verbs.filter((v: unknown): v is string => typeof v === "string" && /^[a-z][a-z0-9-]*$/.test(v)))] : [],
         name: m.name, version: m.version, tier, dir, enabled: !disabled.has(m.name), cli, api, missing,
         command: cliConfig ? (typeof cliConfig.command === "string" && cliConfig.command ? cliConfig.command : m.name) : "",
         aliases: Array.isArray(cliConfig?.aliases) ? cliConfig.aliases.filter((a: unknown): a is string => typeof a === "string" && !!a) : [],

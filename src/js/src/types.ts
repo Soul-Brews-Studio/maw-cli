@@ -13,6 +13,8 @@ export type InstalledPlugin = {
   name: string; version: string; tier: "core" | "standard" | "extra";
   dir: string; enabled: boolean; cli: boolean; api: boolean; missing: boolean;
   command: string; entry: string; runtime: string; target: string; interactive: boolean; apiPath: string; aliases: string[]; help: string; description: string;
+  // Contract verbs this plugin declares as a backend (plugin.json backend.verbs); empty when it is not one.
+  backendVerbs: string[];
 };
 
 export type PublishedRelease = { tag: string; draft: boolean; published: string; assets: { name: string; size: number }[] };

@@ -8,4 +8,8 @@ build:
 smoke:
     /usr/bin/time -p sh utils/scripts/smoke.sh "$(command -v bun)" "$(pwd)/src/js/dist/cli.js"
 
-check: build smoke
+# Backend plugins (#68): Bun port only, fake backends in a temporary plugin root.
+backend-smoke:
+    /usr/bin/time -p python3 utils/scripts/backend-smoke.py -- "$(command -v bun)" "$(pwd)/src/js/dist/cli.js"
+
+check: build smoke backend-smoke
