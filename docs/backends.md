@@ -37,6 +37,11 @@ A backend declares only the verbs it can do. `ls` and `resolve` are required for
 `resolve` stops targeted verbs whenever a second backend declares the same verb.
 Flags after the verb are the backend's own; the host passes argv through unchanged.
 
+When the host itself reads the answer (a `resolve` probe, a merged `ls --json` or `resolve --json`,
+`maw backend check`) it sets `MAW_BACKEND_CONTRACT=1`. A plugin whose own `--json` output has another shape prints
+the contract shape when that variable is set, and keeps its own shape otherwise. A verb the host only passes
+through (one backend, or `maw <backend> <verb>`) runs without it.
+
 ## How a verb is routed
 
 Order of dispatch: built-in, `maw-<verb>` on PATH, a plugin whose command is the verb, **backend verb**,
