@@ -23,7 +23,7 @@ import { appendFileSync } from "node:fs";
 const me = %r, args = process.argv.slice(2), [verb, ...rest] = args;
 const has = JSON.parse(process.env["MAW_FAKE_" + me.toUpperCase()] || "[]");
 const mode = process.env["MAW_FAKE_MODE_" + me.toUpperCase()] || "";
-appendFileSync(process.env.MAW_FAKE_LOG, JSON.stringify({ me, args }) + "\\n");
+appendFileSync(process.env.MAW_FAKE_LOG, JSON.stringify({ me, args, contract: process.env.MAW_BACKEND_CONTRACT || "" }) + "\\n");
 if (verb === "resolve" && rest.includes("--json")) {
   if (mode === "fail") process.exit(3);
   if (mode === "garbage") { console.log("not json"); process.exit(0); }
@@ -84,6 +84,9 @@ with tempfile.TemporaryDirectory(prefix="maw-backend-") as temporary:
     def ran():
         return [(entry["me"], entry["args"]) for entry in map(json.loads, log.read_text().splitlines())]
 
+    def contract():
+        return [entry["contract"] for entry in map(json.loads, log.read_text().splitlines())]
+
     # Nothing registered: nothing changes.
     plugin("plain", aliases=["peek"])
     out, _ = run("backend")
@@ -125,6 +128,7 @@ with tempfile.TemporaryDirectory(prefix="maw-backend-") as temporary:
     out, _ = run("hey", "two", "hello there", **has)
     check(out.strip() == "ran:beta:hey,two,hello there", "the backend that has the target runs")
     check(ran() == [("alpha", ["resolve", "two", "--json"]), ("beta", ["resolve", "two", "--json"]), ("beta", ["hey", "two", "hello there"])], "both asked, in order, then one run")
+    check(contract() == ["1", "1", ""], "a probe carries MAW_BACKEND_CONTRACT=1, the run itself does not")
     out, _ = run("peek", "one", "--lines", "5", **has)
     check(out.strip() == "ran:alpha:peek,one,--lines,5", "the first argument is the target; flags after it pass through")
     check(ran()[:2] == [("alpha", ["resolve", "one", "--json"]), ("beta", ["resolve", "one", "--json"])], "the probe asks for the first argument")
@@ -165,6 +169,9 @@ with tempfile.TemporaryDirectory(prefix="maw-backend-") as temporary:
     merged = json.loads(run("ls", "--json", **has)[0])
     check(merged == [dict(id="alpha:one", name="one", backend="alpha"), dict(id="alpha:both", name="both", backend="alpha"),
                      dict(id="beta:two", name="two", backend="beta"), dict(id="beta:both", name="both", backend="beta")], f"ls --json is one list, each row naming its backend: {merged}")
+    check(contract() == ["1", "1"], "a merged ls --json asks in contract mode")
+    run("alpha", "ls", "--json", **has)
+    check(contract() == [""], "a backend run by name is not in contract mode")
     merged = json.loads(run("resolve", "both", "--json", **has)[0])
     check(merged == dict(matches=[dict(id="alpha:both", name="both", backend="alpha"), dict(id="beta:both", name="both", backend="beta")]), "resolve --json is one answer")
     out, err = run("ls", "--json", code=1, MAW_FAKE_MODE_BETA="badjson", **has)

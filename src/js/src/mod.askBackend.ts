@@ -8,7 +8,9 @@ const LIMIT = 1048576;
 // dropped, stdout is capped at 1 MiB and the process is killed after the
 // timeout (MAW_BACKEND_TIMEOUT_MS, 100 to 120000, default 10 s; a value outside
 // that range means the default). Anything else is an error
-// string, never a guess.
+// string, never a guess. MAW_BACKEND_CONTRACT=1 tells the backend the host is
+// reading the answer, so a plugin whose own --json has another shape can print
+// the contract one.
 export async function askBackend(plugin: InstalledPlugin, args: string[]): Promise<{ value: unknown } | { error: string }> {
   const command = pluginArgv(plugin, plugin.command, args);
   if ("error" in command) return { error: command.error.replace(/^maw: /, "") };
@@ -16,7 +18,7 @@ export async function askBackend(plugin: InstalledPlugin, args: string[]): Promi
   const timeout = Number.isFinite(configured) && configured >= 100 && configured <= 120000 ? configured : 10000;
   let child: ReturnType<typeof Bun.spawn>;
   try {
-    child = Bun.spawn(command.argv, { stdin: "ignore", stdout: "pipe", stderr: "ignore", env: command.env ? { ...process.env, ...command.env } : process.env });
+    child = Bun.spawn(command.argv, { stdin: "ignore", stdout: "pipe", stderr: "ignore", env: { ...process.env, ...command.env, MAW_BACKEND_CONTRACT: "1" } });
   } catch (error) { return { error: `cannot start: ${(error as Error).message}` }; }
   // The read is raced against the clock: a descendant that keeps the pipe open
   // after the backend exits must not hold the host past the limit.
