@@ -12,25 +12,26 @@ const CONTRACT = ["ls", "resolve", "hey", "peek", "wake", "kill", "attach"];
 // they are asked in, and a read-only check of one against the contract.
 export async function backendCommand(args: string[]): Promise<number> {
   const [subcommand = "ls", ...rest] = args[0] === "--json" ? ["ls", ...args] : args;
-  let list: ReturnType<typeof backends>["backends"];
-  try { list = backends().backends; }
+  let list: ReturnType<typeof backends>["registered"], used: string[];
+  try { const found = backends(); list = found.registered; used = found.backends.map(plugin => plugin.command); list = [...found.backends, ...list.filter(plugin => !used.includes(plugin.command))]; }
   catch (error) { console.error(`maw backend: ${(error as Error).message}`); return 1; }
   if (subcommand === "ls" || subcommand === "list") {
     if (rest.some(arg => arg !== "--json")) return fail(`usage: ${backendUsage}`);
     if (rest.includes("--json")) {
-      console.log(JSON.stringify(list.map(plugin => ({ name: plugin.command, plugin: plugin.name, version: plugin.version, verbs: plugin.backendVerbs }))));
+      console.log(JSON.stringify(list.map(plugin => ({ name: plugin.command, plugin: plugin.name, version: plugin.version, verbs: plugin.backendVerbs, used: used.includes(plugin.command) }))));
       return 0;
     }
     if (list.length === 0) { console.log("no backend installed (a plugin registers with \"backend\": {\"verbs\": [...]} in plugin.json)"); return 0; }
     const width = Math.max(...list.map(plugin => plugin.command.length));
-    list.forEach((plugin, index) => console.log(`${index + 1}  ${plugin.command.padEnd(width)}  ${plugin.backendVerbs.join(" ")}`));
+    list.forEach(plugin => console.log(`${used.includes(plugin.command) ? String(used.indexOf(plugin.command) + 1).padEnd(3) : "off"}  ${plugin.command.padEnd(width)}  ${plugin.backendVerbs.join(" ")}`));
+    if (used.length === 0) console.log(`\nnone in use: verbs go where they went before. Turn on with: maw backend order ${list.map(plugin => plugin.command).join(" ")}`);
     return 0;
   }
   if (subcommand === "order") {
     const config = inventoryPaths().config;
     if (rest.length === 0) return fail(`usage: ${backendUsage}`);
     try {
-      if (rest.length === 1 && rest[0] === "--clear") { backendOrder(config, null); console.log("backend order cleared"); return 0; }
+      if (rest.length === 1 && rest[0] === "--clear") { backendOrder(config, null); console.log("backend order cleared: no backend in use"); return 0; }
     const unknown = rest.filter(name => !list.some(plugin => plugin.command === name));
     if (unknown.length || new Set(rest).size !== rest.length) {
       console.error(`maw backend: ${unknown.length ? `not an installed backend: ${unknown.map(name => JSON.stringify(name)).join(", ")}` : "a name is listed twice"}\ninstalled: ${list.map(plugin => plugin.command).join(" ") || "none"}`);
