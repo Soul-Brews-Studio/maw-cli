@@ -110,6 +110,16 @@ Read-only, and works on any registered backend, in use or not. It checks that th
 `resolve <a target that does not exist> --json` and `ls --json` and checks the shape of the answers.
 It does not run `hey`, `peek`, `wake`, `kill` or `attach`. Exit 0 when every check passes, 1 otherwise.
 
+## Known backend plugins
+
+| Plugin | Install | Declares | Tested against |
+|---|---|---|---|
+| maw-herdr-plugin | `maw plugin install Soul-Brews-Studio/maw-herdr-plugin` | `ls resolve hey peek wake kill attach` | its own smoke (fake herdr) and a real herdr |
+| maw-tmux-plugin | `maw plugin install Soul-Brews-Studio/maw-tmux-plugin` | `ls resolve hey peek attach` | a private tmux server (`MAW_TMUX_SOCKET`) |
+| maw-rex-plugin | `maw plugin install Soul-Brews-Studio/maw-rex-plugin` | `ls resolve hey peek` | a fake `rex`, and Rex 1.0.0-preview.1 in a throwaway session |
+
+Installing registers; nothing routes until `maw backend order` lists the name. Run `maw backend check <name>` first.
+
 ## Tests
 
 `just js backend-smoke` (part of `just js check`): real processes, fake backends in a temporary plugin root.
