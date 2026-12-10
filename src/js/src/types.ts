@@ -7,7 +7,7 @@ export type Command = {
   run: (args: string[]) => number | Promise<number>;
 };
 
-export type Oracle = { name: string; org: string; repo: string; localPath: string };
+export type { Oracle } from "./sdk";
 
 export type InstalledPlugin = {
   name: string; version: string; tier: "core" | "standard" | "extra";
