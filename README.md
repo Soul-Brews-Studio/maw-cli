@@ -7,7 +7,8 @@ Modular built-ins and external executable plugins; no tmux service or agent engi
 
 **The Bun port (`maw-js`) is the reference `maw`: install that one as your `maw`.**
 It is the only port that runs handler plugins (the maw-js plugin shape), routes
-unknown verbs to a default plugin (`maw default set <plugin>`), and has `locate`.
+unknown verbs to a default plugin (`maw default set <plugin>`), and has `locate`
+(also importable as `maw-cli/sdk`: [docs/locate-sdk.md](docs/locate-sdk.md)).
 Go, Rust and Zig are host-only ports: help, version, marketplace and the plugin
 lifecycle, plus standalone Bun-script plugins. They refuse handler plugins with
 exit **126** (#66). Go also adds `context`, verified self-`update`, detailed
