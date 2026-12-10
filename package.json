@@ -5,7 +5,13 @@
   "bin": {
     "maw-js": "src/js/src/cli.ts"
   },
-  "files": ["src/js/src"],
+  "exports": {
+    "./sdk": "./src/js/src/sdk.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/js/src"
+  ],
   "engines": {
     "bun": ">=1.3.11"
   }

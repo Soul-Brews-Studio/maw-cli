@@ -8,7 +8,7 @@ import { help } from "./mod.help";
 import { showVersion } from "./mod.showVersion";
 import { pluginLifecycle } from "./mod.pluginLifecycle";
 import { marketplace } from "./mod.marketplace";
-import { locate } from "./mod.locate";
+import { LOCATE_USAGE, locate } from "./mod.locate";
 import { defaultCommand } from "./mod.defaultCommand";
 import { backendCommand, backendUsage } from "./mod.backendCommand";
 import { routeBackend } from "./mod.routeBackend";
@@ -45,7 +45,7 @@ export async function run(args: string[]): Promise<number> {
   });
   registry.set("locate", {
     name: "locate", summary: "Resolve a registered oracle to its local checkout",
-    usage: "maw locate <oracle> [--path | --json] [--no-remote]",
+    usage: LOCATE_USAGE.replace(/^usage: /, ""),
     run: locate,
   });
   registry.set("update", { name: "update", summary: updateSummary, usage: updateUsage, details: updateDetails, run: update });

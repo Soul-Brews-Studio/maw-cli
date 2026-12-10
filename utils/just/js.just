@@ -12,4 +12,8 @@ smoke:
 backend-smoke:
     /usr/bin/time -p python3 utils/scripts/backend-smoke.py -- "$(command -v bun)" "$(pwd)/src/js/dist/cli.js"
 
-check: build smoke backend-smoke
+# The oracle-lookup SDK (#75): bun test under a temporary MAW_HOME.
+test:
+    cd src/js && /usr/bin/time -p bun test
+
+check: build smoke backend-smoke test
