@@ -44,6 +44,11 @@ must remain a relative symlink to `AGENTS.md`, not a separate copy.
   with the exact command/environment. Do not infer broad speedups from small samples.
 - Follow GitHub flow: issue first, small feature commits/pushes, PR into `alpha`,
   verify compile/smoke, merge, then checkout `alpha` and pull fast-forward-only.
+  Merge your own PR yourself once it is verified; never leave it open waiting for
+  Nat (Nat, 2026-12-21). Then tell the others (`maw hey` / `herdr agent prompt`).
+- No force operation, ever: no `push -f`/`--force`/`--force-with-lease`, no
+  `reset --hard`, `clean -f`, `checkout -f` or `branch -D`. If git refuses, stop
+  and ask; never force past it.
 - Automatic public prebuilt releases are now authorized: Linux/macOS x64+arm64,
   all four ports, CalVer alpha tags, checksums and release metadata. GitHub Actions
   handles build/upload/publish asynchronously; do not wait locally for the full
