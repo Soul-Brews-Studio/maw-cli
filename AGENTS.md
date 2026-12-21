@@ -46,7 +46,8 @@ must remain a relative symlink to `AGENTS.md`, not a separate copy.
   verify compile/smoke, merge, then checkout `alpha` and pull fast-forward-only.
   Merge your own PR yourself once it is verified; never leave it open waiting for
   Nat (Nat, 2026-12-21). Then tell the others (`maw hey` / `herdr agent prompt`).
-- No force operation, ever: no `push -f`/`--force`/`--force-with-lease`, no
+- No force or delete operation, ever: no `push -f`/`--force`/`--force-with-lease`,
+  no `push --delete`, no `gh pr merge --delete-branch`, no `--admin`, no
   `reset --hard`, `clean -f`, `checkout -f` or `branch -D`. If git refuses, stop
   and ask; never force past it.
 - Automatic public prebuilt releases are now authorized: Linux/macOS x64+arm64,
