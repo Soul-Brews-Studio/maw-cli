@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix="maw-package-") as temporary:
     env = dict(os.environ, BUN_INSTALL_CACHE_DIR=str(work / "cache"), TMPDIR=str(work / "tmp"),
                MAW_HOME=str(work / "home"), MAW_PLUGINS_DIR=str(work / "home/plugins"))
     (work / "tmp").mkdir()
-    command = ["bun", "x", "--bun", "--package", str(package), "maw-js"]
+    command = ["bun", "x", "--bun", "--package", str(package), "maw"]
     for args, expected in ((["--help"], "Usage: maw"), (["version"], "maw dev"),
                            (["plugin", "ls"], "no plugins installed"), (["plugins", "ls"], "no plugins installed"),
                            (["plugins"], "no plugins installed")):

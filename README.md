@@ -5,7 +5,7 @@ Modular built-ins and external executable plugins; no tmux service or agent engi
 
 ## Run maw
 
-**The Bun port (`maw-js`) is the reference `maw`: install that one as your `maw`.**
+**The Bun port (`maw-js`) is the reference `maw`: the Git package installs it as `maw`.**
 It is the only port that runs handler plugins (the maw-js plugin shape), routes
 unknown verbs to a default plugin (`maw default set <plugin>`), and has `locate`
 (also importable as `maw-cli/sdk`: [docs/locate-sdk.md](docs/locate-sdk.md)).
@@ -58,7 +58,7 @@ A queued build is not a published download; alpha prereleases have no `/latest` 
 Requires **Bun 1.3.11+**, no clone required:
 
 ```sh
-bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js --help
+bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw --help
 ```
 
 Use `#alpha`, not the browser URL `/tree/alpha`. Replace the fragment with an exact
@@ -73,7 +73,7 @@ other packages, use a fresh temporary cache (verified with Bun 1.3.11):
 (
   fresh=$(mktemp -d) || exit
   trap 'rm -rf "$fresh"' EXIT
-  TMPDIR="$fresh" bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js plugin ls
+  TMPDIR="$fresh" bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw plugin ls
 )
 ```
 
@@ -82,7 +82,7 @@ This bypasses bunx's [temporary executable cache](https://github.com/oven-sh/bun
 With npm/npx instead of an existing Bun install:
 
 ```sh
-npx --yes --package=bun@1.3.11 -- bun x --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js --help
+npx --yes --package=bun@1.3.11 -- bun x --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw --help
 ```
 
 npx fetches Bun, then Bun runs the GitHub package; this is **not a native Node
@@ -91,15 +91,15 @@ is published. Both runners execute code with your user privileges.
 
 ### Bun: install globally
 
-Requires Bun **1.3.11+**. This installs the Git package's `maw-js` executable;
+Requires Bun **1.3.11+**. This installs the Git package's `maw` executable (the Bun port);
 Bun must remain on PATH to run it. See [global Git installs](https://bun.com/docs/pm/cli/add).
 
 ```sh
-bun add --global 'git+https://github.com/Soul-Brews-Studio/maw-cli.git#v26.9.19-alpha.2047'
+bun add --global 'git+https://github.com/Soul-Brews-Studio/maw-cli.git#alpha'
 export PATH="$(bun pm bin -g):$PATH"
 
-maw-js --help
-maw-js plugin ls
+maw --help
+maw plugin ls
 ```
 
 ### Go: run or install directly
@@ -242,7 +242,7 @@ run in the background after successful alpha CI.
 List installed plugins from `~/.maw/plugins` without loading or running them:
 
 ```sh
-bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js plugin ls
+bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw plugin ls
 ```
 
 Help shows only `plugin`; `plugins ls` and the original `plugins` still work as
@@ -252,7 +252,7 @@ Add `-v` for `name`, `version`, `tier`, `enabled|disabled`, and directory rows;
 add `--all` to include disabled plugins.
 
 ```sh
-bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js plugins ls -v
+bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw plugins ls -v
 ```
 
 This is a **read-only JSON inventory**, not the old maw runtime loader. It reads
@@ -333,7 +333,7 @@ maw-go plugin check herdr
 Use `maw-rs`, `maw-js`, or `maw-zig` for the same commands. From GitHub:
 
 ```sh
-bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js plugin install herdr
+bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw plugin install herdr
 ```
 
 Go marketplace rows add local `STATUS`, `VERSION`, `REF` and `COMMIT` columns.
@@ -377,8 +377,8 @@ With [maw-herdr-plugin](https://github.com/Soul-Brews-Studio/maw-herdr-plugin)
 already installed and `bun` on PATH:
 
 ```sh
-bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js herdr
-bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw-js herdr ls
+bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw herdr
+bunx --bun --package 'https://github.com/Soul-Brews-Studio/maw-cli#alpha' maw herdr ls
 maw-go herdr help       # also maw-rs, maw-js, maw-zig
 ```
 
