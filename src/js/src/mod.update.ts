@@ -85,6 +85,6 @@ function refuse(message: string, ...fix: string[]): number {
 
 function refuseSource(): number {
   return version === "dev"
-    ? refuse("update: local dev builds are not self-updated; reinstall maw-js with bun (or use update --check)", reinstall)
+    ? refuse("update: local dev builds are not self-updated; reinstall maw-cli with bun (or use update --check)", reinstall)
     : refuse(`update: this maw runs as a script under ${process.execPath}, not as a standalone maw-js; refusing to replace the runtime`, reinstall);
 }

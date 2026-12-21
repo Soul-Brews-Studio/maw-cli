@@ -79,7 +79,7 @@ must remain a relative symlink to `AGENTS.md`, not a separate copy.
 
 - The public umbrella repository is `Soul-Brews-Studio/maw-cli`; executables are
   `maw-go`, `maw-rs`, `maw-js`, and `maw-zig`, with source under `src/{go,rs,js,zig}`.
-- Go installs from `src/go/cmd/maw-go`; root Git package metadata exposes `maw-js`
+- Go installs from `src/go/cmd/maw-go`; root Git package metadata exposes the Bun port as `maw`
   to bunx. No npm publication, build hook or extra runtime dependency is required.
 - Preserve the shared `maw` help/diagnostic and `maw-` plugin protocol. Exclude all
   four host executable names from plugin discovery to avoid recursive hosts.
